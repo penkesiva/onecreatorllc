@@ -5,12 +5,9 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/5 bg-navy-950/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-sand/80 bg-cream/85 backdrop-blur-xl">
       <div className="container-max flex items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
-        <a
-          href="#"
-          className="text-lg font-semibold tracking-tight text-white transition-opacity hover:opacity-80"
-        >
+        <a href="#" className="display text-lg font-semibold transition-opacity hover:opacity-70">
           OneCreator
         </a>
 
@@ -19,7 +16,7 @@ export function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="text-sm text-white/60 transition-colors hover:text-white"
+              className="text-sm text-ink-soft transition-colors hover:text-ink"
             >
               {item.label}
             </a>
@@ -31,18 +28,12 @@ export function Header() {
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/5 md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-sand bg-paper md:hidden"
           aria-expanded={menuOpen}
           aria-label="Toggle menu"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <svg
-            className="h-5 w-5 text-white"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.5}
-          >
+          <svg className="h-5 w-5 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             {menuOpen ? (
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             ) : (
@@ -53,16 +44,13 @@ export function Header() {
       </div>
 
       {menuOpen && (
-        <nav
-          className="border-t border-white/5 px-5 py-4 md:hidden"
-          aria-label="Mobile navigation"
-        >
+        <nav className="border-t border-sand px-5 py-4 md:hidden" aria-label="Mobile navigation">
           <div className="flex flex-col gap-4">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="text-sm text-white/70 transition-colors hover:text-white"
+                className="text-sm text-ink-soft transition-colors hover:text-ink"
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}

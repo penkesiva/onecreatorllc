@@ -4,11 +4,7 @@ const principles = [
     description: 'Build products people understand in seconds.',
     icon: (
       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-        />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
       </svg>
     ),
   },
@@ -42,25 +38,20 @@ const principles = [
 
 export function Vision() {
   return (
-    <section id="vision" className="section-padding">
+    <section id="vision" className="section-padding pt-4">
       <div className="container-max">
-        <div className="mb-14 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            We believe useful AI should feel simple.
-          </h2>
+        <div className="mb-12 text-center">
+          <h2 className="display text-3xl font-semibold sm:text-4xl">We believe useful AI should feel simple.</h2>
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
           {principles.map((principle) => (
-            <div
-              key={principle.title}
-              className="glass-card glass-card-hover p-6 sm:p-8"
-            >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-accent-blue/20 to-accent-violet/20 text-accent-blue">
+            <div key={principle.title} className="product-card product-card-hover p-6 sm:p-8">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-clay/10 text-clay">
                 {principle.icon}
               </div>
-              <h3 className="mb-2 text-lg font-semibold text-white">{principle.title}</h3>
-              <p className="text-sm leading-relaxed text-white/50">{principle.description}</p>
+              <h3 className="display mb-2 text-lg font-semibold">{principle.title}</h3>
+              <p className="text-sm leading-relaxed text-ink-soft">{principle.description}</p>
             </div>
           ))}
         </div>

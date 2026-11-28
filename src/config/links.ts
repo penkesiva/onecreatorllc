@@ -2,7 +2,8 @@ export const links = {
   email: 'hello@onecreator.llc',
   site: 'https://onecreator.llc',
   products: {
-    amisingle: 'https://amisingle.com',
+    curiousFans: 'https://curiousfans.com',
+    mandapCanvas: 'https://mandapcanvas.com',
     heroPortfolio: 'https://heroportfolio.com',
   },
 } as const
