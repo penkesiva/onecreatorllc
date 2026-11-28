@@ -93,3 +93,45 @@ body {
 .display {
   @apply font-serif tracking-tight;
 }
+
+/* Long-form text such as privacy policies and support pages. */
+.legal {
+  @apply text-base leading-relaxed text-ink-soft sm:text-[17px];
+}
+
+.legal h1 {
+  @apply mb-2 font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl;
+}
+
+.legal .meta {
+  @apply mb-8 text-sm text-ink-soft;
+}
+
+.legal h2 {
+  @apply mt-10 mb-3 font-serif text-2xl font-semibold tracking-tight text-ink;
+}
+
+.legal p {
+  @apply mb-4;
+}
+
+.legal ul {
+  @apply mb-4 list-disc space-y-2 pl-6 marker:text-clay;
+}
+
+.legal strong {
+  @apply font-semibold text-ink;
+}
+
+.legal a {
+  @apply text-clay underline decoration-clay/30 underline-offset-2 transition-colors hover:text-clay-deep;
+}
+
+.legal .card {
+  @apply my-6 rounded-2xl border border-sand bg-paper p-6;
+  box-shadow: 0 1px 2px rgb(20 20 19 / 0.04), 0 12px 32px rgb(20 20 19 / 0.05);
+}
+
+.legal .card > :last-child {
+  @apply mb-0;
+}

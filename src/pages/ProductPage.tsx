@@ -2,6 +2,7 @@ import { Contact } from '../components/Contact'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { ProductCard } from '../components/ProductCard'
+import { legalPages, legalPath } from '../data/legal'
 import { products, type Product } from '../data/products'
 
 function ProductHero({ product }: { product: Product }) {
@@ -98,6 +99,26 @@ function OtherProducts({ current }: { current: string }) {
   )
 }
 
+function LegalLinks({ product }: { product: Product }) {
+  const pages = legalPages[product.slug]
+  if (!pages?.length) return null
+  return (
+    <nav aria-label={`${product.name} legal`} className="px-5 pb-10 sm:px-8 lg:px-12">
+      <div className="container-max flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+        <span className="mr-1">{product.name}:</span>
+        {pages.map((page, i) => (
+          <span key={page.slug} className="flex items-center gap-2">
+            {i > 0 ? <span aria-hidden="true">&middot;</span> : null}
+            <a href={legalPath(product.slug, page.slug)} className="transition-colors hover:text-clay">
+              {page.label}
+            </a>
+          </span>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 export function ProductPage({ slug }: { slug: string }) {
   const product = products.find((p) => p.slug === slug)
 
@@ -124,6 +145,7 @@ export function ProductPage({ slug }: { slug: string }) {
         <Features product={product} />
         <OtherProducts current={product.slug} />
         <Contact />
+        <LegalLinks product={product} />
       </main>
       <Footer />
     </>

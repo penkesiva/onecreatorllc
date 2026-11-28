@@ -1,38 +1,76 @@
-// Builds one real HTML page per product (e.g. /products/nap-pup/index.html) from
-// index.html, so each product has its own URL, title and link preview, and the
-// site keeps working on any static host without rewrite rules.
+// Builds one real HTML page per product (e.g. /products/nap-pup/index.html) and per
+// product legal page (e.g. /products/nap-pup/privacy/index.html) from index.html,
+// so each page has its own URL, title and link preview, and the site keeps working
+// on any static host without rewrite rules.
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
-import { products } from '../src/data/products'
+import { legalPages, legalPath } from '../src/data/legal'
+import { productPath, products } from '../src/data/products'
 
-const SITE = 'https://onecreator.llc'
+const SITE = 'https://www.onecreator.llc'
+
+type SitePage = {
+  /** URL path with leading and trailing slash, e.g. /products/nap-pup/. */
+  url: string
+  title: string
+  description: string
+  attrs: Record<string, string>
+  /** HTML placed inside #root so the text is there before JavaScript runs. */
+  prerender?: string
+}
 
 const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-function renderPage(template: string, slug: string) {
-  const product = products.find((p) => p.slug === slug)!
-  const title = escape(`${product.name}: ${product.subtitle.replace(/\.$/, '')} | OneCreator`)
-  const description = escape(product.summary)
-  const url = `${SITE}/products/${slug}/`
+function sitePages(root: string): SitePage[] {
+  const pages: SitePage[] = []
+  for (const product of products) {
+    pages.push({
+      url: productPath(product.slug),
+      title: `${product.name}: ${product.subtitle.replace(/\.$/, '')} | OneCreator`,
+      description: product.summary,
+      attrs: { product: product.slug },
+    })
+    for (const legal of legalPages[product.slug] ?? []) {
+      const body = fs.readFileSync(path.join(root, 'src/content', product.slug, `${legal.slug}.html`), 'utf8')
+      pages.push({
+        url: legalPath(product.slug, legal.slug),
+        title: `${legal.title} | OneCreator`,
+        description: legal.description,
+        attrs: { product: product.slug, legal: legal.slug },
+        prerender: `<main style="max-width:48rem;margin:0 auto;padding:2.5rem 1.25rem"><article class="legal">${body}</article></main>`,
+      })
+    }
+  }
+  return pages
+}
 
+function renderPage(template: string, page: SitePage) {
+  const title = escape(page.title)
+  const description = escape(page.description)
+  const attrs = Object.entries(page.attrs)
+    .map(([key, value]) => ` data-${key}="${escape(value)}"`)
+    .join('')
+
+  // Function replacements so "$" in page text is never treated as a pattern.
   return template
-    .replace(/<title>.*?<\/title>/s, `<title>${title}</title>`)
-    .replace(/(<meta\s+(?:name|property)="(?:og:|twitter:)?title"\s+content=")[^"]*(")/g, `$1${title}$2`)
+    .replace(/<title>.*?<\/title>/s, () => `<title>${title}</title>`)
+    .replace(/(<meta\s+(?:name|property)="(?:og:|twitter:)?title"\s+content=")[^"]*(")/g, (_, a, b) => a + title + b)
     .replace(
       /(<meta\s+(?:name|property)="(?:og:|twitter:)?description"\s+content=")[^"]*(")/gs,
-      `$1${description}$2`,
+      (_, a, b) => a + description + b,
     )
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
-    .replace('<div id="root"></div>', `<div id="root" data-product="${slug}"></div>`)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + SITE + page.url + b)
+    .replace('<div id="root"></div>', () => `<div id="root"${attrs}>${page.prerender ?? ''}</div>`)
     .replace('/src/main.tsx', '/src/product.tsx')
 }
 
 export function productPages(): Plugin {
   const root = process.cwd()
   const template = () => fs.readFileSync(path.join(root, 'index.html'), 'utf8')
-  const pageFile = (slug: string) => path.join(root, 'products', slug, 'index.html')
+  const generatedDir = path.join(root, 'products')
+  const pageFile = (url: string) => path.join(root, url, 'index.html')
 
   return {
     name: 'product-pages',
@@ -41,30 +79,32 @@ export function productPages(): Plugin {
     config(_, { command }) {
       if (command !== 'build') return
       const input: Record<string, string> = { main: path.join(root, 'index.html') }
-      for (const { slug } of products) {
-        fs.mkdirSync(path.dirname(pageFile(slug)), { recursive: true })
-        fs.writeFileSync(pageFile(slug), renderPage(template(), slug))
-        input[slug] = pageFile(slug)
+      for (const page of sitePages(root)) {
+        const file = pageFile(page.url)
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        fs.writeFileSync(file, renderPage(template(), page))
+        input[page.url.replace(/^\/|\/$/g, '').replace(/\//g, '-')] = file
       }
       return { build: { rollupOptions: { input } } }
     },
 
     // Clean up the generated entries once the build is done.
     closeBundle() {
-      fs.rmSync(path.join(root, 'products'), { recursive: true, force: true })
+      fs.rmSync(generatedDir, { recursive: true, force: true })
     },
 
     // Dev: serve the generated HTML straight from memory.
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const match = req.url?.match(/^\/products\/([^/?#]+)(\/(?:index\.html)?)?(?:[?#].*)?$/)
-        const slug = match?.[1]
-        if (!slug || !products.some((p) => p.slug === slug)) return next()
-        if (!match![2]) {
-          res.writeHead(301, { Location: `/products/${slug}/` }).end()
+        const pathname = (req.url ?? '').split(/[?#]/)[0].replace(/index\.html$/, '')
+        const withSlash = pathname.endsWith('/') ? pathname : `${pathname}/`
+        const page = sitePages(root).find((p) => p.url === withSlash)
+        if (!page) return next()
+        if (pathname !== withSlash) {
+          res.writeHead(301, { Location: withSlash }).end()
           return
         }
-        const html = await server.transformIndexHtml(req.url!, renderPage(template(), slug))
+        const html = await server.transformIndexHtml(req.url!, renderPage(template(), page))
         res.setHeader('Content-Type', 'text/html').end(html)
       })
     },
