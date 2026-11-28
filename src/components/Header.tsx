@@ -7,7 +7,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-sand/80 bg-cream/85 backdrop-blur-xl">
       <div className="container-max flex items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
-        <a href="#" className="display text-lg font-semibold transition-opacity hover:opacity-70">
+        <a href="/" className="display text-lg font-semibold transition-opacity hover:opacity-70">
           OneCreator
         </a>
 
@@ -21,7 +21,7 @@ export function Header() {
               {item.label}
             </a>
           ))}
-          <a href="#contact" className="btn-primary px-5 py-2.5 text-sm">
+          <a href="/#contact" className="btn-primary px-5 py-2.5 text-sm">
             Contact Us
           </a>
         </nav>

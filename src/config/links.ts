@@ -9,7 +9,7 @@ export const links = {
 } as const
 
 export const navItems = [
-  { label: 'Products', href: '#products' },
-  { label: 'Vision', href: '#vision' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Products', href: '/#products' },
+  { label: 'Vision', href: '/#vision' },
+  { label: 'Contact', href: '/#contact' },
 ] as const
