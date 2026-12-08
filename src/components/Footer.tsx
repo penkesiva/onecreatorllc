@@ -1,3 +1,4 @@
+import { links } from '../config/links'
 import { productPath, products } from '../data/products'
 
 export function Footer() {
@@ -18,6 +19,13 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <span className="display text-sm font-semibold">OneCreator</span>
+          <address className="text-center text-sm not-italic text-ink-soft sm:text-left">
+            {links.business.street}, {links.business.city}, {links.business.region} {links.business.postalCode}
+            {' · '}
+            <a href={links.business.phoneHref} className="hover:text-ink">
+              {links.business.phone}
+            </a>
+          </address>
           <p className="text-sm text-ink-soft">&copy; 2026 OneCreator LLC. All rights reserved.</p>
         </div>
       </div>

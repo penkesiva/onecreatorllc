@@ -17,6 +17,15 @@ export function Contact() {
             <a href={`mailto:${links.email}`} className="btn-primary inline-flex gap-2 text-base">
               {links.email}
             </a>
+            <address className="mt-8 text-sm not-italic leading-relaxed text-cream/70">
+              {links.business.legalName}
+              <br />
+              {links.business.street}, {links.business.city}, {links.business.region} {links.business.postalCode}
+              <br />
+              <a href={links.business.phoneHref} className="hover:text-cream">
+                {links.business.phone}
+              </a>
+            </address>
           </div>
         </div>
       </div>
