@@ -19,7 +19,7 @@ export const legalPages: Record<string, LegalPage[]> = {
       label: 'Privacy',
       navLabel: 'Privacy Policy',
       title: 'Nap Pup Privacy Policy',
-      description: "Nap Pup doesn't collect your data. No account, no tracking, no ads and no analytics.",
+      description: 'No account, no tracking and no ads. Nap Pup sends only anonymous usage counts, which you can turn off in Settings.',
     },
     {
       slug: 'terms',
