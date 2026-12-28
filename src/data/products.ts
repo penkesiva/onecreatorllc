@@ -28,7 +28,7 @@ export const products: Product[] = [
     subtitle: 'Study & Focus Timer',
     summary: 'A sleepy clay pup who naps while you focus, and wakes up happy when you are done.',
     description:
-      "Focus is easier with a friend. Meet Mochi, a sleepy clay pup who curls up and naps while you study or work, and wakes up happy when you're done. Finish sessions to earn bones, decorate his cozy room, see your streaks and stats, and breathe together on your breaks. No account, no tracking. Your data stays on your phone.",
+      "Focus is easier with a friend. Meet Mochi, a sleepy clay pup who curls up and naps while you study or work, and wakes up happy when you're done. Finish sessions to earn bones, decorate his cozy room, see your streaks and stats, and breathe together on your breaks. No account, no tracking. Your focus history and everything you type stay on your device.",
     status: 'Coming soon',
     accent: 'from-clay-deep to-[#e8a090]',
     tone: 'bg-clay-deep',
