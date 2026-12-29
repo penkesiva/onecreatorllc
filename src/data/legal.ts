@@ -26,7 +26,7 @@ export const legalPages: Record<string, LegalPage[]> = {
       label: 'Terms',
       navLabel: 'Terms of Use',
       title: 'Nap Pup Terms of Use',
-      description: 'Terms of Use for the Nap Pup app for iPhone, including Nap Pup Pro subscriptions.',
+      description: 'Terms of Use for the Nap Pup app for iPhone and iPad, including Nap Pup Pro subscriptions.',
     },
     {
       slug: 'support',

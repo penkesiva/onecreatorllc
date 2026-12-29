@@ -16,6 +16,8 @@ type SitePage = {
   title: string
   description: string
   attrs: Record<string, string>
+  /** Link preview image, 1200x630, as a path under public/. */
+  image?: { src: string; alt: string }
   /** HTML placed inside #root so the text is there before JavaScript runs. */
   prerender?: string
 }
@@ -31,6 +33,7 @@ function sitePages(root: string): SitePage[] {
       title: `${product.name}: ${product.subtitle.replace(/\.$/, '')} | OneCreator`,
       description: product.summary,
       attrs: { product: product.slug },
+      image: product.ogImage,
     })
     for (const legal of legalPages[product.slug] ?? []) {
       const body = fs.readFileSync(path.join(root, 'src/content', product.slug, `${legal.slug}.html`), 'utf8')
@@ -53,6 +56,18 @@ function renderPage(template: string, page: SitePage) {
     .map(([key, value]) => ` data-${key}="${escape(value)}"`)
     .join('')
 
+  const image = page.image
+    ? [
+        `<meta property="og:image" content="${SITE}${escape(page.image.src)}" />`,
+        '<meta property="og:image:width" content="1200" />',
+        '<meta property="og:image:height" content="630" />',
+        `<meta property="og:image:alt" content="${escape(page.image.alt)}" />`,
+        `<meta name="twitter:image" content="${SITE}${escape(page.image.src)}" />`,
+      ]
+        .map((tag) => `    ${tag}\n`)
+        .join('')
+    : ''
+
   // Function replacements so "$" in page text is never treated as a pattern.
   return template
     .replace(/<title>.*?<\/title>/s, () => `<title>${title}</title>`)
@@ -62,6 +77,7 @@ function renderPage(template: string, page: SitePage) {
       (_, a, b) => a + description + b,
     )
     .replace(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + SITE + page.url + b)
+    .replace('  </head>', () => `${image}  </head>`)
     .replace('<div id="root"></div>', () => `<div id="root"${attrs}>${page.prerender ?? ''}</div>`)
     .replace('/src/main.tsx', '/src/product.tsx')
 }

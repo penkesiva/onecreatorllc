@@ -5,6 +5,37 @@ import { ProductCard } from '../components/ProductCard'
 import { legalPages, legalPath } from '../data/legal'
 import { products, type Product } from '../data/products'
 
+function StoreLinks({ product }: { product: Product }) {
+  if (!product.availability && !product.appStoreUrl && !product.youtube) return null
+  return (
+    <div className="mb-6">
+      {product.availability ? <p className="text-sm font-medium text-ink">{product.availability}</p> : null}
+      {product.appStoreUrl || product.youtube ? (
+        <div className="mt-4 flex flex-wrap gap-3">
+          {product.appStoreUrl ? (
+            <a href={product.appStoreUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              Download on the App Store
+            </a>
+          ) : null}
+          {product.youtube ? (
+            <a
+              href={product.youtube.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${product.appStoreUrl ? 'btn-secondary' : 'btn-primary'} gap-2`}
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              {product.youtube.label}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 function ProductHero({ product }: { product: Product }) {
   return (
     <section className="section-padding pt-10 lg:pt-14">
@@ -31,15 +62,14 @@ function ProductHero({ product }: { product: Product }) {
             </div>
             <h1 className="display mb-3 text-4xl font-semibold sm:text-5xl">{product.name}</h1>
             <p className="mb-5 text-lg font-medium text-clay">{product.subtitle}</p>
+            <StoreLinks product={product} />
             <p className="mb-8 text-base leading-relaxed text-ink-soft sm:text-lg">{product.description}</p>
             {product.url ? (
               <a href={product.url.href} target="_blank" rel="noopener noreferrer" className="btn-primary gap-2">
                 Visit {product.url.label}
                 <span aria-hidden="true">&#8599;</span>
               </a>
-            ) : (
-              <p className="text-sm font-medium text-ink">{product.availability}</p>
-            )}
+            ) : null}
           </div>
 
           {product.shots ? (
